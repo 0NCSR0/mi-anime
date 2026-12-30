@@ -1,0 +1,19 @@
+﻿{
+  "name": "Mi Ranking de Anime (78)",
+  "short_name": "Anime 78",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "portrait",
+  "background_color": "#fff8ee",
+  "theme_color": "#ff5c8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

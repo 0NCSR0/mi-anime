@@ -1,0 +1,524 @@
+﻿<!doctype html>
+<html lang="es" data-theme="sticker">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff5c8a" id="themeColorMeta">
+  <title>Mi Ranking de Anime (78)</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root, [data-theme="sticker"] {
+      --bg: #fff8ee;
+      --dot: rgba(24, 24, 27, 0.08);
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --accent: #ff5c8a;
+      --accent-2: #ffd166;
+      --accent-3: #4ecdc4;
+      --border: #18181b;
+      --shadow: 5px 5px 0 #18181b;
+      --chip-ink: #18181b;
+      --done-bg: #dcfce7;
+    }
+    [data-theme="cyberpunk"] {
+      --bg: #0b0d17;
+      --dot: rgba(0, 245, 212, 0.12);
+      --surface: #14182b;
+      --ink: #f4f7ff;
+      --muted: #9aa5ce;
+      --accent: #ff2a85;
+      --accent-2: #00f5d4;
+      --accent-3: #fee440;
+      --border: #00f5d4;
+      --shadow: 5px 5px 0 #ff2a85;
+      --chip-ink: #0b0d17;
+      --done-bg: #132a2e;
+    }
+    [data-theme="manga"] {
+      --bg: #f4f4f0;
+      --dot: rgba(0, 0, 0, 0.14);
+      --surface: #ffffff;
+      --ink: #111111;
+      --muted: #444444;
+      --accent: #111111;
+      --accent-2: #e5e5e0;
+      --accent-3: #d4d4ce;
+      --border: #111111;
+      --shadow: 5px 5px 0 #111111;
+      --chip-ink: #111111;
+      --done-bg: #e7e7e2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.4px, transparent 1.4px);
+      background-size: 16px 16px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    .hero {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 24px 8px 24px 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .stats {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .theme-switch, .actions, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filters {
+      margin-top: 12px;
+    }
+    button, input, select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 12px 6px 12px 6px;
+      padding: 7px 11px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    button { cursor: pointer; transition: transform 0.08s ease; }
+    button:active { transform: translate(2px, 2px); }
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    input[type="search"] { flex: 1 1 190px; min-width: 160px; font-weight: 600; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card:nth-child(odd) {
+      border-radius: 22px 6px 20px 10px;
+    }
+    .card:nth-child(even) {
+      border-radius: 8px 22px 8px 20px;
+    }
+    .card.is-done {
+      background: var(--done-bg);
+    }
+    .card-head {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .rank {
+      flex: 0 0 auto;
+      background: var(--accent);
+      color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 10px 4px 10px 4px;
+      padding: 2px 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .title {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 2px solid var(--border);
+      border-radius: 9px 4px 9px 4px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--chip-ink);
+    }
+    .chip-eps { background: var(--accent-2); }
+    .chip-year { background: var(--accent-3); }
+    .chip-mal { background: var(--surface); color: var(--ink); }
+
+    .progress {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ep-count {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .ep-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .ep-btns button {
+      padding: 4px 9px;
+      min-width: 34px;
+    }
+    .empty {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px 6px 18px 6px;
+      padding: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>Mi Ranking de Anime (78)</h1>
+        <div class="theme-switch" role="group" aria-label="Selector de tema">
+          <button type="button" data-set-theme="sticker">Sticker</button>
+          <button type="button" data-set-theme="cyberpunk">Cyberpunk</button>
+          <button type="button" data-set-theme="manga">Manga</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Buscar título...">
+        <select id="statusFilter" aria-label="Filtrar por estado">
+          <option value="all">Estado: Todos</option>
+          <option value="pending">Pendiente</option>
+          <option value="watching">Viendo</option>
+          <option value="done">Terminado</option>
+        </select>
+        <select id="yearFilter" aria-label="Filtrar por año">
+          <option value="all">Año: Todos</option>
+        </select>
+        <select id="sortSelect" aria-label="Ordenar lista">
+          <option value="rank">Mi ranking (#1–#78)</option>
+          <option value="mal_desc">Score MAL (mayor a menor)</option>
+          <option value="eps_asc">Capítulos (menor a mayor)</option>
+          <option value="eps_desc">Capítulos (mayor a menor)</option>
+          <option value="year_desc">Año (más reciente)</option>
+          <option value="year_asc">Año (más antiguo)</option>
+        </select>
+      </div>
+
+      <div class="filters actions">
+        <button type="button" id="exportBtn">Exportar JSON</button>
+        <button type="button" id="importBtn">Importar JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <main id="list" class="grid"></main>
+  </div>
+
+  <script>
+    const ANIME_LIST = [
+      { rank: 1, title: "Girls Band Cry", eps: 13, epsLabel: "13 caps", year: 2024, mal: 8.34, malLabel: "8.34" },
+      { rank: 2, title: "Made in Abyss", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2020, mal: 8.62, malLabel: "8.62 (T1)" },
+      { rank: 3, title: "Summertime Render", eps: 25, epsLabel: "25 caps", year: 2022, mal: 8.46, malLabel: "8.46" },
+      { rank: 4, title: "City The Animation", eps: 13, epsLabel: "13 caps", year: 2025, mal: 8.08, malLabel: "8.08" },
+      { rank: 5, title: "Sono Bisque Doll wa Koi wo Suru", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2022, mal: 8.11, malLabel: "8.11 (T1) / 8.15 (T2)" },
+      { rank: 6, title: "Kamiina Botan, Yoeru Sugata wa Yuri no Hana", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.11, malLabel: "8.11" },
+      { rank: 7, title: "Apocalypse Hotel", eps: 12, epsLabel: "12 caps", year: 2025, mal: 8.01, malLabel: "8.01" },
+      { rank: 8, title: "Fool Night", eps: 12, epsLabel: "12 caps (ONA)", year: 2026, mal: 8.25, malLabel: "8.25" },
+      { rank: 9, title: "Medalist", eps: 22, epsLabel: "22 caps (2 temp.)", year: 2025, mal: 8.38, malLabel: "8.38 (T1)" },
+      { rank: 10, title: "Kusuriya no Hitorigoto", eps: 60, epsLabel: "60 caps (3 temp.)", year: 2023, mal: 8.83, malLabel: "8.83 (T1) / 8.39 (T3)" },
+      { rank: 11, title: "Tengoku Daimakyou", eps: 13, epsLabel: "13 caps", year: 2023, mal: 8.20, malLabel: "8.20" },
+      { rank: 12, title: "Koori no Jouheki", eps: 27, epsLabel: "27 caps (2 temp.)", year: 2026, mal: 8.26, malLabel: "8.26 (T1)" },
+      { rank: 13, title: "Seishun Buta Yarou", eps: 26, epsLabel: "26 caps (2 temp.)", year: 2018, mal: 8.23, malLabel: "8.23 (T1)" },
+      { rank: 14, title: "Jibaku Shounen Hanako-kun", eps: 12, epsLabel: "12 caps (T1, +T2 en 2025)", year: 2020, mal: 7.82, malLabel: "7.82 (T1)" },
+      { rank: 15, title: "Kobayashi-san Chi no Maid Dragon S", eps: 25, epsLabel: "25 caps (serie)", year: 2021, mal: 8.19, malLabel: "8.19 (S)" },
+      { rank: 16, title: "Gimai Seikatsu", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.30, malLabel: "7.30" },
+      { rank: 17, title: "Ikoku Nikki", eps: 13, epsLabel: "13 caps", year: 2026, mal: 8.70, malLabel: "8.70" },
+      { rank: 18, title: "Ousama Ranking", eps: 23, epsLabel: "23 caps", year: 2021, mal: 8.48, malLabel: "8.48" },
+      { rank: 19, title: "Great Pretender", eps: 23, epsLabel: "23 caps", year: 2020, mal: 8.18, malLabel: "8.18" },
+      { rank: 20, title: "Seihantai na Kimi to Boku", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2026, mal: 8.25, malLabel: "8.25 (T1) / 8.49 (T2)" },
+{ rank: 21, title: "Chi.: Chikyuu no Undou ni Tsuite", eps: 25, epsLabel: "25 caps", year: 2024, mal: 8.72, malLabel: "8.72" },
+{ rank: 22, title: "Panty & Stocking with Garterbelt", eps: 13, epsLabel: "13 caps (T1, +cont. 2025)", year: 2025, mal: 7.74, malLabel: "7.74 (T1)" },
+{ rank: 23, title: "Tenmaku no Jaadugar", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.33, malLabel: "8.33" },
+{ rank: 24, title: "Lycoris Recoil", eps: 13, epsLabel: "13 caps", year: 2022, mal: 8.13, malLabel: "8.13" },
+{ rank: 25, title: "Cyberpunk: Edgerunners", eps: 10, epsLabel: "10 caps (ONA)", year: 2022, mal: 8.63, malLabel: "8.63" },
+{ rank: 26, title: "Vivy: Fluorite Eye's Song", eps: 13, epsLabel: "13 caps", year: 2021, mal: 8.37, malLabel: "8.37" },
+{ rank: 27, title: "Dungeon Meshi", eps: 24, epsLabel: "24 caps", year: 2024, mal: 8.58, malLabel: "8.58" },
+{ rank: 28, title: "Look Back", eps: 1, epsLabel: "1 película (57 min)", year: 2024, mal: 8.60, malLabel: "8.60" },
+{ rank: 29, title: "Pluto", eps: 8, epsLabel: "8 caps (ONA, ~1 h c/u)", year: 2023, mal: 8.43, malLabel: "8.43" },
+{ rank: 30, title: "Ninja to Koroshiya no Futarigurashi", eps: 12, epsLabel: "12 caps", year: 2025, mal: 7.57, malLabel: "7.57" },
+{ rank: 31, title: "Kaguya-sama: Love Is War", eps: 37, epsLabel: "37 caps (3 temp.)", year: 2019, mal: 8.61, malLabel: "8.61 (T2)" },
+{ rank: 32, title: "Shadows House", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2021, mal: 7.81, malLabel: "7.81 (T1) / 8.03 (T2)" },
+{ rank: 33, title: "Mob Psycho 100 II", eps: 37, epsLabel: "37 caps (serie; 13 en T2)", year: 2019, mal: 8.78, malLabel: "8.78 (T2)" },
+{ rank: 34, title: "Banana Fish", eps: 24, epsLabel: "24 caps", year: 2018, mal: 8.44, malLabel: "8.44" },
+{ rank: 35, title: "Yoru no Kurage wa Oyogenai", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.73, malLabel: "7.73" },
+{ rank: 36, title: "Akebi-chan no Sailor-fuku", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.64, malLabel: "7.64" },
+{ rank: 37, title: "Tonikaku Kawaii", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2023, mal: 7.83, malLabel: "7.83 (T1)" },
+{ rank: 38, title: "Odd Taxi", eps: 13, epsLabel: "13 caps", year: 2021, mal: 8.62, malLabel: "8.62" },
+{ rank: 39, title: "Do It Yourself!!", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.47, malLabel: "7.47" },
+{ rank: 40, title: "Kaoru Hana wa Rin to Saku", eps: 13, epsLabel: "13 caps", year: 2025, mal: 8.44, malLabel: "8.44" },
+{ rank: 41, title: "Asobi Asobase", eps: 12, epsLabel: "12 caps", year: 2018, mal: 8.19, malLabel: "8.19" },
+{ rank: 42, title: "Zombie Land Saga", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2018, mal: 7.50, malLabel: "7.50 (T1)" },
+{ rank: 43, title: "Machikado Mazoku", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2019, mal: 7.64, malLabel: "7.64 (T1)" },
+{ rank: 44, title: "Carole & Tuesday", eps: 24, epsLabel: "24 caps", year: 2019, mal: 7.84, malLabel: "7.84" },
+{ rank: 45, title: "Fire Force", eps: 73, epsLabel: "73 caps (3 temp.)", year: 2019, mal: 7.71, malLabel: "7.71 (T1)" },
+{ rank: 46, title: "Fujimoto Tatsuki 17-26", eps: 8, epsLabel: "8 caps (ONA, 17 min c/u)", year: 2025, mal: 8.01, malLabel: "8.01" },
+{ rank: 47, title: "Kowloon Generic Romance", eps: 13, epsLabel: "13 caps", year: 2025, mal: 7.33, malLabel: "7.33" },
+{ rank: 48, title: "Nippon Sangoku", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.51, malLabel: "8.51" },
+{ rank: 49, title: "Link Click", eps: 23, epsLabel: "23 caps (T1+T2, +ONAs)", year: 2021, mal: 8.69, malLabel: "8.69 (T1)" },
+{ rank: 50, title: "Kakushigoto", eps: 12, epsLabel: "12 caps", year: 2020, mal: 7.96, malLabel: "7.96" },
+{ rank: 51, title: "Koisuru Asteroid", eps: 12, epsLabel: "12 caps", year: 2020, mal: 6.89, malLabel: "6.89" },
+{ rank: 52, title: "Mieruko-chan", eps: 12, epsLabel: "12 caps", year: 2021, mal: 7.37, malLabel: "7.37" },
+{ rank: 53, title: "Make Heroine ga Oosugiru!", eps: 12, epsLabel: "12 caps", year: 2024, mal: 8.06, malLabel: "8.06" },
+{ rank: 54, title: "Super Cub", eps: 12, epsLabel: "12 caps", year: 2021, mal: 7.47, malLabel: "7.47" },
+{ rank: 55, title: "Heion Sedai no Idaten-tachi", eps: 11, epsLabel: "11 caps", year: 2021, mal: 7.59, malLabel: "7.59" },
+{ rank: 56, title: "Yofukashi no Uta", eps: 13, epsLabel: "13 caps (T1, +T2 en 2025)", year: 2022, mal: 7.96, malLabel: "7.96 (T1)" },
+{ rank: 57, title: "Urusei Yatsura (2022)", eps: 46, epsLabel: "46 caps (2 temp.)", year: 2022, mal: 7.40, malLabel: "7.40 (T1) / 7.84 (T2)" },
+{ rank: 58, title: "Soredemo Ayumu wa Yosetekuru", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.00, malLabel: "7.00" },
+{ rank: 59, title: "Akiba Maid Sensou", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.59, malLabel: "7.59" },
+{ rank: 60, title: "FLCL: Shoegaze", eps: 3, epsLabel: "3 caps", year: 2023, mal: 6.17, malLabel: "6.17" },
+{ rank: 61, title: "Undead Unluck", eps: 24, epsLabel: "24 caps", year: 2023, mal: 7.73, malLabel: "7.73" },
+{ rank: 62, title: "Zom 100", eps: 12, epsLabel: "12 caps", year: 2023, mal: 7.68, malLabel: "7.68" },
+{ rank: 63, title: "Mahou Shoujo Magical Destroyers", eps: 12, epsLabel: "12 caps", year: 2023, mal: 6.24, malLabel: "6.24" },
+{ rank: 64, title: "Aharen-san wa Hakarenai", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2022, mal: 7.26, malLabel: "7.26 (T1)" },
+{ rank: 65, title: "Shuumatsu Train Doko e Iku?", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.36, malLabel: "7.36" },
+{ rank: 66, title: "Majo to Yajuu", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.46, malLabel: "7.46" },
+{ rank: 67, title: "VTuber Legend", eps: 12, epsLabel: "12 caps", year: 2024, mal: 6.99, malLabel: "6.99" },
+{ rank: 68, title: "Japan Sinks: 2020", eps: 10, epsLabel: "10 caps (ONA)", year: 2020, mal: 6.46, malLabel: "6.46" },
+{ rank: 69, title: "Zenshuu.", eps: 12, epsLabel: "12 caps", year: 2025, mal: 7.56, malLabel: "7.56" },
+{ rank: 70, title: "Hibike! Euphonium", eps: 39, epsLabel: "39 caps (3 temp.)", year: 2024, mal: 8.03, malLabel: "8.03 (T1) / 8.73 (T3)" },
+{ rank: 71, title: "Hikaru ga Shinda Natsu", eps: 12, epsLabel: "12 caps", year: 2025, mal: 8.02, malLabel: "8.02" },
+{ rank: 72, title: "Kyokou Suiri", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2020, mal: 6.92, malLabel: "6.92 (T1)" },
+{ rank: 73, title: "Watashi ni Tenshi ga Maiorita!", eps: 12, epsLabel: "12 caps", year: 2019, mal: 7.24, malLabel: "7.24" },
+{ rank: 74, title: "Witch Watch", eps: 25, epsLabel: "25 caps", year: 2025, mal: 7.34, malLabel: "7.34" },
+{ rank: 75, title: "Boogiepop wa Warawanai (2019)", eps: 18, epsLabel: "18 caps", year: 2019, mal: 7.07, malLabel: "7.07" },
+{ rank: 76, title: "Sanda", eps: 12, epsLabel: "12 caps", year: 2025, mal: 7.41, malLabel: "7.41" },
+{ rank: 77, title: "Ueno-san wa Bukiyou", eps: 12, epsLabel: "12 caps", year: 2019, mal: 6.55, malLabel: "6.55" },
+{ rank: 78, title: "Shibou Yuugi de Meshi wo Kuu.", eps: 11, epsLabel: "11 caps", year: 2026, mal: 7.10, malLabel: "7.10" }
+];
+const STORAGE_KEY = "mi_ranking_anime_78_v1";
+const THEME_COLORS = { sticker: "#ff5c8a", cyberpunk: "#0b0d17", manga: "#111111" };
+function loadState() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) return { theme: "sticker", progress: {} };
+const parsed = JSON.parse(raw);
+return {
+theme: THEME_COLORS[parsed.theme] ? parsed.theme : "sticker",
+progress: parsed.progress && typeof parsed.progress === "object" ? parsed.progress : {}
+};
+} catch {
+return { theme: "sticker", progress: {} };
+}
+}
+const state = loadState();
+function saveState() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function applyTheme(theme) {
+state.theme = THEME_COLORS[theme] ? theme : "sticker";
+document.documentElement.setAttribute("data-theme", state.theme);
+document.getElementById("themeColorMeta").setAttribute("content", THEME_COLORS[state.theme]);
+document.querySelectorAll("[data-set-theme]").forEach(btn => {
+btn.classList.toggle("active", btn.dataset.setTheme === state.theme);
+});
+saveState();
+}
+const yearSelect = document.getElementById("yearFilter");
+[...new Set(ANIME_LIST.map(a => a.year))].sort((a, b) => a - b).forEach(y => {
+const opt = document.createElement("option");
+opt.value = String(y);
+opt.textContent = String(y);
+yearSelect.appendChild(opt);
+});
+function getWatched(item) {
+const val = Number(state.progress[item.rank] || 0);
+return Math.max(0, Math.min(item.eps, Number.isFinite(val) ? Math.floor(val) : 0));
+}
+function getStatus(item) {
+const w = getWatched(item);
+if (w <= 0) return "pending";
+if (w >= item.eps) return "done";
+return "watching";
+}
+function render() {
+const q = document.getElementById("searchInput").value.trim().toLowerCase();
+const st = document.getElementById("statusFilter").value;
+const yr = document.getElementById("yearFilter").value;
+const sort = document.getElementById("sortSelect").value;
+let doneCount = 0;
+let watchingCount = 0;
+let watchedEps = 0;
+let totalEps = 0;
+for (const a of ANIME_LIST) {
+const w = getWatched(a);
+watchedEps += w;
+totalEps += a.eps;
+if (w >= a.eps) doneCount++;
+else if (w > 0) watchingCount++;
+}
+document.getElementById("stats").textContent =
+${doneCount}/78 terminados · ${watchingCount} viendo · ${watchedEps}/${totalEps} capítulos;
+const filtered = ANIME_LIST.filter(item => {
+if (q && !item.title.toLowerCase().includes(q)) return false;
+if (st !== "all" && getStatus(item) !== st) return false;
+if (yr !== "all" && String(item.year) !== yr) return false;
+return true;
+});
+filtered.sort((a, b) => {
+if (sort === "mal_desc") return b.mal - a.mal || a.rank - b.rank;
+if (sort === "eps_asc") return a.eps - b.eps || a.rank - b.rank;
+if (sort === "eps_desc") return b.eps - a.eps || a.rank - b.rank;
+if (sort === "year_desc") return b.year - a.year || a.rank - b.rank;
+if (sort === "year_asc") return a.year - b.year || a.rank - b.rank;
+return a.rank - b.rank;
+});
+const list = document.getElementById("list");
+list.innerHTML = "";
+if (!filtered.length) {
+const empty = document.createElement("div");
+empty.className = "empty";
+empty.textContent = "Ningún anime coincide con esos filtros.";
+list.appendChild(empty);
+return;
+}
+for (const item of filtered) {
+const watched = getWatched(item);
+const card = document.createElement("article");
+card.className = "card" + (watched >= item.eps ? " is-done" : "");
+const head = document.createElement("div");
+head.className = "card-head";
+const rank = document.createElement("span");
+rank.className = "rank";
+rank.textContent = #${item.rank};
+const title = document.createElement("h2");
+title.className = "title";
+title.textContent = item.title;
+head.append(rank, title);
+const meta = document.createElement("div");
+meta.className = "meta";
+const epsChip = document.createElement("span");
+epsChip.className = "chip chip-eps";
+epsChip.textContent = item.epsLabel;
+const yearChip = document.createElement("span");
+yearChip.className = "chip chip-year";
+yearChip.textContent = String(item.year);
+const malChip = document.createElement("span");
+malChip.className = "chip chip-mal";
+malChip.textContent = MAL ${item.malLabel};
+meta.append(epsChip, yearChip, malChip);
+const prog = document.createElement("div");
+prog.className = "progress";
+const count = document.createElement("span");
+count.className = "ep-count";
+count.textContent = ${watched} / ${item.eps};
+const btns = document.createElement("div");
+btns.className = "ep-btns";
+const minus = document.createElement("button");
+minus.type = "button";
+minus.textContent = "−";
+minus.onclick = () => {
+state.progress[item.rank] = Math.max(0, getWatched(item) - 1);
+saveState();
+render();
+};
+const plus = document.createElement("button");
+plus.type = "button";
+plus.textContent = "+1";
+plus.onclick = () => {
+state.progress[item.rank] = Math.min(item.eps, getWatched(item) + 1);
+saveState();
+render();
+};
+const done = document.createElement("button");
+done.type = "button";
+done.textContent = "✓";
+done.onclick = () => {
+state.progress[item.rank] = getWatched(item) >= item.eps ? 0 : item.eps;
+saveState();
+render();
+};
+btns.append(minus, plus, done);
+prog.append(count, btns);
+card.append(head, meta, prog);
+list.appendChild(card);
+}
+}
+document.querySelectorAll("[data-set-theme]").forEach(btn => {
+btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+});
+["searchInput", "statusFilter", "yearFilter", "sortSelect"].forEach(id => {
+document.getElementById(id).addEventListener("input", render);
+document.getElementById(id).addEventListener("change", render);
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "respaldo-anime-78.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async e => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+try {
+const parsed = JSON.parse(await file.text());
+if (parsed && typeof parsed === "object") {
+if (parsed.progress && typeof parsed.progress === "object") {
+state.progress = parsed.progress;
+}
+if (parsed.theme && THEME_COLORS[parsed.theme]) {
+state.theme = parsed.theme;
+}
+applyTheme(state.theme);
+render();
+}
+} catch {
+alert("El archivo JSON no tiene un formato válido.");
+}
+importFile.value = "";
+});
+applyTheme(state.theme);
+render();
+
+
+
