@@ -235,6 +235,109 @@
       font-size: 0.78rem;
       line-height: 1.2;
     }
+    .global-bar {
+      width: 100%;
+      height: 13px;
+      margin-top: 8px;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .global-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      transition: width 0.2s ease;
+    }
+    .rank-col {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .move-btns {
+      display: flex;
+      gap: 3px;
+    }
+    .move-btns button {
+      padding: 1px 6px;
+      min-width: 24px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      border-width: 2px;
+    }
+    .move-btns button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .card.is-picked {
+      outline: 4px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--surface);
+      color: var(--ink);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px 6px 16px 6px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .toast[hidden] { display: none; }
+    .sub-panel {
+      margin-top: 8px;
+      padding: 8px;
+      border: 2px dashed var(--border);
+      border-radius: 14px 6px 14px 6px;
+      background: var(--bg);
+    }
+    .sub-panel[hidden], .filters[hidden] { display: none; }
+    .search-row { flex-wrap: nowrap; }
+    .search-row input[type="search"] { min-width: 0; }
+    .backup-foot {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .card {
+      position: relative;
+    }
+    .card.is-picked {
+      outline: none;
+    }
+    .pick-frame {
+      position: absolute;
+      inset: -7px;
+      width: calc(100% + 14px);
+      height: calc(100% + 14px);
+      pointer-events: none;
+      overflow: visible;
+    }
+    .pick-frame rect {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 22 14 10 14;
+      animation: dash-march 0.9s linear infinite;
+    }
+    @keyframes dash-march {
+      to { stroke-dashoffset: -60; }
+    }
   </style>
 </head>
 <body>
@@ -242,17 +345,23 @@
     <header class="hero">
       <div class="hero-top">
         <h1>Mi Ranking de Anime (78)</h1>
-        <div class="theme-switch" role="group" aria-label="Selector de tema">
-          <button type="button" data-set-theme="sticker">Sticker</button>
-          <button type="button" data-set-theme="cyberpunk">Cyberpunk</button>
-          <button type="button" data-set-theme="manga">Manga</button>
-        </div>
+        <button type="button" id="toggleThemeBtn">Tema</button>
+      </div>
+      <div class="theme-switch sub-panel" id="themePanel" role="group" aria-label="Selector de tema" hidden>
+        <button type="button" data-set-theme="sticker">Sticker</button>
+        <button type="button" data-set-theme="cyberpunk">Cyberpunk</button>
+        <button type="button" data-set-theme="manga">Manga</button>
       </div>
 
       <div class="stats" id="stats"></div>
+      <div class="global-bar" aria-label="Progreso global"><div class="global-bar-fill" id="globalBarFill"></div></div>
 
-      <div class="filters">
+      <div class="filters search-row">
         <input type="search" id="searchInput" placeholder="Buscar título...">
+        <button type="button" id="toggleFiltersBtn">Filtros</button>
+      </div>
+
+      <div class="filters sub-panel" id="filtersPanel" hidden>
         <select id="statusFilter" aria-label="Filtrar por estado">
           <option value="all">Estado: Todos</option>
           <option value="pending">Pendiente</option>
@@ -273,13 +382,10 @@
       </div>
 
       <div class="filters actions">
-        <button type="button" id="exportBtn">Exportar JSON</button>
-        <button type="button" id="importBtn">Importar JSON</button>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
-      </div>
-      <div class="filters actions">
+        <button type="button" id="pickBtn">¿Qué veo hoy?</button>
         <button type="button" id="toggleAddBtn">+ Agregar anime</button>
       </div>
+
       <form id="addForm" class="add-panel" hidden>
         <input type="number" id="newPos" min="1" step="1" placeholder="Puesto" required>
         <input type="text" id="newTitle" placeholder="Título del anime" required>
@@ -290,7 +396,15 @@
       </form>
     </header>
 
-    <main id="list" class="grid"></main>
+        <main id="list" class="grid"></main>
+    <footer class="backup-foot">
+      <button type="button" id="toggleBackupBtn">Respaldo</button>
+      <div class="filters" id="backupPanel" hidden>
+        <button type="button" id="exportBtn">Exportar JSON</button>
+        <button type="button" id="importBtn">Importar JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -380,16 +494,17 @@ const THEME_COLORS = { sticker: "#ff5c8a", cyberpunk: "#0b0d17", manga: "#111111
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { theme: "sticker", progress: {}, byTitle: {}, custom: [] };
+    if (!raw) return { theme: "sticker", progress: {}, byTitle: {}, custom: [], order: [] };
     const parsed = JSON.parse(raw);
     return {
       theme: THEME_COLORS[parsed.theme] ? parsed.theme : "sticker",
       progress: parsed.progress && typeof parsed.progress === "object" ? parsed.progress : {},
       byTitle: parsed.byTitle && typeof parsed.byTitle === "object" ? parsed.byTitle : {},
-      custom: Array.isArray(parsed.custom) ? parsed.custom : []
+      custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+      order: Array.isArray(parsed.order) ? parsed.order : []
     };
   } catch {
-    return { theme: "sticker", progress: {}, byTitle: {}, custom: [] };
+    return { theme: "sticker", progress: {}, byTitle: {}, custom: [], order: [] };
   }
 }
 
@@ -410,8 +525,13 @@ function migrateLegacyProgress() {
 }
 migrateLegacyProgress();
 
-function buildFullList() {
+function itemKey(item) {
+  return item.isCustom && item.customId ? ("custom:" + item.customId) : ("base:" + item.title);
+}
+
+function buildDefaultMerged() {
   const merged = ANIME_LIST.map(a => ({
+    key: "base:" + a.title,
     title: a.title,
     eps: a.eps,
     epsLabel: a.epsLabel,
@@ -425,10 +545,12 @@ function buildFullList() {
   const extras = state.custom.slice().sort((a, b) => (a.pos || 9999) - (b.pos || 9999));
   for (const c of extras) {
     const idx = Math.max(0, Math.min(merged.length, (Number(c.pos) || merged.length + 1) - 1));
+    const epsNum = Math.max(1, Number(c.eps) || 1);
     merged.splice(idx, 0, {
+      key: "custom:" + c.id,
       title: String(c.title || "Sin título"),
-      eps: Math.max(1, Number(c.eps) || 1),
-      epsLabel: c.epsLabel || (String(Math.max(1, Number(c.eps) || 1)) + " caps"),
+      eps: epsNum,
+      epsLabel: c.epsLabel || (String(epsNum) + (epsNum === 1 ? " cap" : " caps")),
       year: Number(c.year) || 2026,
       mal: Number(c.mal) || 0,
       malLabel: c.malLabel || Number(c.mal || 0).toFixed(2),
@@ -436,8 +558,34 @@ function buildFullList() {
       customId: c.id
     });
   }
+  return merged;
+}
 
-  return merged.map((item, i) => ({
+function buildFullList() {
+  const defaults = buildDefaultMerged();
+  const byKey = new Map();
+  for (const it of defaults) byKey.set(it.key, it);
+
+  const ordered = [];
+  if (Array.isArray(state.order) && state.order.length) {
+    for (const k of state.order) {
+      if (byKey.has(k)) {
+        ordered.push(byKey.get(k));
+        byKey.delete(k);
+      }
+    }
+    for (const it of defaults) {
+      if (byKey.has(it.key)) {
+        ordered.push(it);
+        byKey.delete(it.key);
+      }
+    }
+  } else {
+    for (const it of defaults) ordered.push(it);
+  }
+
+  return ordered.map((item, i) => ({
+    key: item.key,
     rank: i + 1,
     title: item.title,
     eps: item.eps,
@@ -448,6 +596,20 @@ function buildFullList() {
     isCustom: item.isCustom,
     customId: item.customId
   }));
+}
+
+function moveItem(key, delta) {
+  const full = buildFullList();
+  const keys = full.map(it => it.key);
+  const idx = keys.indexOf(key);
+  const target = idx + delta;
+  if (idx < 0 || target < 0 || target >= keys.length) return;
+  const tmp = keys[idx];
+  keys[idx] = keys[target];
+  keys[target] = tmp;
+  state.order = keys;
+  saveState();
+  render();
 }
 
 function refreshYearOptions(fullList) {
@@ -486,11 +648,58 @@ function getWatched(item) {
   return Math.max(0, Math.min(item.eps, Number.isFinite(val) ? Math.floor(val) : 0));
 }
 
-function setWatched(item, value) {
+let lastUndo = null;
+let toastTimer = null;
+let pickedKey = null;
+
+function ensureToast() {
+  let el = document.getElementById("undoToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "undoToast";
+    el.className = "toast";
+    el.hidden = true;
+    const msg = document.createElement("span");
+    msg.id = "undoMsg";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "active";
+    btn.textContent = "Deshacer";
+    btn.onclick = () => {
+      if (!lastUndo) return;
+      state.byTitle[lastUndo.title] = lastUndo.prev;
+      state.progress[lastUndo.rank] = lastUndo.prev;
+      saveState();
+      lastUndo = null;
+      el.hidden = true;
+      render();
+    };
+    el.append(msg, btn);
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function showUndo(item, prev, next) {
+  if (prev === next) return;
+  lastUndo = { title: item.title, rank: item.rank, prev: prev };
+  const toast = ensureToast();
+  document.getElementById("undoMsg").textContent = item.title + ": " + prev + " → " + next;
+  toast.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    lastUndo = null;
+  }, 6000);
+}
+
+function setWatched(item, value, trackUndo) {
+  const prev = getWatched(item);
   const clamped = Math.max(0, Math.min(item.eps, Math.floor(value)));
   state.byTitle[item.title] = clamped;
   state.progress[item.rank] = clamped;
   saveState();
+  if (trackUndo) showUndo(item, prev, clamped);
 }
 
 function getStatus(item) {
@@ -520,91 +729,120 @@ function render() {
     if (w >= a.eps) doneCount++;
     else if (w > 0) watchingCount++;
   }
+  const globalPct = totalEps > 0 ? Math.round((watchedEps / totalEps) * 100) : 0;
   document.getElementById("stats").textContent =
-    doneCount + "/" + fullList.length + " terminados · " + watchingCount + " viendo · " + watchedEps + "/" + totalEps + " capítulos";
-
-  const filtered = fullList.filter(item => {
-    if (q && !item.title.toLowerCase().includes(q)) return false;
-    if (st !== "all" && getStatus(item) !== st) return false;
-    if (yr !== "all" && String(item.year) !== yr) return false;
-    return true;
-  });
-
-  filtered.sort((a, b) => {
-    if (sort === "mal_desc") return b.mal - a.mal || a.rank - b.rank;
-    if (sort === "eps_asc") return a.eps - b.eps || a.rank - b.rank;
-    if (sort === "eps_desc") return b.eps - a.eps || a.rank - b.rank;
-    if (sort === "year_desc") return b.year - a.year || a.rank - b.rank;
-    if (sort === "year_asc") return a.year - b.year || a.rank - b.rank;
-    return a.rank - b.rank;
-  });
-
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "Ningún anime coincide con esos filtros.";
-    list.appendChild(empty);
-    return;
-  }
-
-  for (const item of filtered) {
-    const watched = getWatched(item);
-    const pct = item.eps > 0 ? Math.round((watched / item.eps) * 100) : 0;
-    const card = document.createElement("article");
-    card.className = "card" + (watched >= item.eps ? " is-done" : "");
-
-    const head = document.createElement("div");
-    head.className = "card-head";
-    const rank = document.createElement("span");
-    rank.className = "rank";
-    rank.textContent = "#" + item.rank;
-    const title = document.createElement("h2");
-    title.className = "title";
-    title.textContent = item.title;
-    head.append(rank, title);
-
-    if (item.isCustom) {
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "del-btn";
-      del.title = "Quitar anime agregado";
-      del.textContent = "×";
-      del.onclick = () => {
-        state.custom = state.custom.filter(c => c.id !== item.customId);
-        delete state.byTitle[item.title];
-        saveState();
-        render();
-      };
-      head.appendChild(del);
+    doneCount + "/" + fullList.length + " terminados · " + watchingCount + " viendo · " + watchedEps + "/" + totalEps + " capítulos (" + globalPct + "%)";
+const gFill = document.getElementById("globalBarFill");
+if (gFill) gFill.style.width = globalPct + "%";
+const filtered = fullList.filter(item => {
+if (q && !item.title.toLowerCase().includes(q)) return false;
+if (st !== "all" && getStatus(item) !== st) return false;
+if (yr !== "all" && String(item.year) !== yr) return false;
+return true;
+});
+filtered.sort((a, b) => {
+if (sort === "mal_desc") return b.mal - a.mal || a.rank - b.rank;
+if (sort === "eps_asc") return a.eps - b.eps || a.rank - b.rank;
+if (sort === "eps_desc") return b.eps - a.eps || a.rank - b.rank;
+if (sort === "year_desc") return b.year - a.year || a.rank - b.rank;
+if (sort === "year_asc") return a.year - b.year || a.rank - b.rank;
+return a.rank - b.rank;
+});
+const list = document.getElementById("list");
+list.innerHTML = "";
+if (!filtered.length) {
+const empty = document.createElement("div");
+empty.className = "empty";
+empty.textContent = "Ningún anime coincide con esos filtros.";
+list.appendChild(empty);
+return;
+}
+for (const item of filtered) {
+const watched = getWatched(item);
+const pct = item.eps > 0 ? Math.round((watched / item.eps) * 100) : 0;
+const card = document.createElement("article");
+card.className = "card" + (watched >= item.eps ? " is-done" : "") + (pickedKey === item.key ? " is-picked" : "");
+card.setAttribute("data-item-key", item.key);
+    if (pickedKey === item.key) {
+      const svgNS = "http://www." + "w3.org/" + "2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "pick-frame");
+      svg.setAttribute("aria-hidden", "true");
+      const rect = document.createElementNS(svgNS, "rect");
+      rect.setAttribute("x", "3");
+      rect.setAttribute("y", "3");
+      rect.setAttribute("rx", "18");
+      rect.setAttribute("ry", "18");
+      rect.style.width = "calc(100% - 6px)";
+      rect.style.height = "calc(100% - 6px)";
+      svg.appendChild(rect);
+      card.appendChild(svg);
     }
-
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    const epsChip = document.createElement("span");
-    epsChip.className = "chip chip-eps";
-    epsChip.textContent = item.epsLabel;
-    const yearChip = document.createElement("span");
-    yearChip.className = "chip chip-year";
-    yearChip.textContent = String(item.year);
-    const malChip = document.createElement("span");
-    malChip.className = "chip chip-mal";
-    malChip.textContent = "MAL " + item.malLabel;
-    meta.append(epsChip, yearChip, malChip);
-
-    const bar = document.createElement("div");
-    bar.className = "bar";
-    bar.setAttribute("aria-label", "Progreso " + pct + "%");
-    const barFill = document.createElement("div");
-    barFill.className = "bar-fill";
-    barFill.style.width = pct + "%";
-    bar.appendChild(barFill);
-
-    const prog = document.createElement("div");
-    prog.className = "progress";
-    const count = document.createElement("span");
-    count.className = "ep-count";
+const head = document.createElement("div");
+head.className = "card-head";
+const rankCol = document.createElement("div");
+rankCol.className = "rank-col";
+const rank = document.createElement("span");
+rank.className = "rank";
+rank.textContent = "#" + item.rank;
+const moveBtns = document.createElement("div");
+moveBtns.className = "move-btns";
+const upBtn = document.createElement("button");
+upBtn.type = "button";
+upBtn.textContent = "↑";
+upBtn.title = "Subir un puesto";
+upBtn.disabled = item.rank <= 1;
+upBtn.onclick = () => moveItem(item.key, -1);
+const downBtn = document.createElement("button");
+downBtn.type = "button";
+downBtn.textContent = "↓";
+downBtn.title = "Bajar un puesto";
+downBtn.disabled = item.rank >= fullList.length;
+downBtn.onclick = () => moveItem(item.key, 1);
+moveBtns.append(upBtn, downBtn);
+rankCol.append(rank, moveBtns);
+const title = document.createElement("h2");
+title.className = "title";
+title.textContent = item.title;
+head.append(rankCol, title);
+if (item.isCustom) {
+const del = document.createElement("button");
+del.type = "button";
+del.className = "del-btn";
+del.title = "Quitar anime agregado";
+del.textContent = "×";
+del.onclick = () => {
+state.custom = state.custom.filter(c => c.id !== item.customId);
+state.order = state.order.filter(k => k !== item.key);
+delete state.byTitle[item.title];
+saveState();
+render();
+};
+head.appendChild(del);
+}
+const meta = document.createElement("div");
+meta.className = "meta";
+const epsChip = document.createElement("span");
+epsChip.className = "chip chip-eps";
+epsChip.textContent = item.epsLabel;
+const yearChip = document.createElement("span");
+yearChip.className = "chip chip-year";
+yearChip.textContent = String(item.year);
+const malChip = document.createElement("span");
+malChip.className = "chip chip-mal";
+malChip.textContent = "MAL " + item.malLabel;
+meta.append(epsChip, yearChip, malChip);
+const bar = document.createElement("div");
+bar.className = "bar";
+bar.setAttribute("aria-label", "Progreso " + pct + "%");
+const barFill = document.createElement("div");
+barFill.className = "bar-fill";
+barFill.style.width = pct + "%";
+bar.appendChild(barFill);
+const prog = document.createElement("div");
+prog.className = "progress";
+const count = document.createElement("span");
+count.className = "ep-count";
 count.textContent = watched + " / " + item.eps + " (" + pct + "%)";
 const btns = document.createElement("div");
 btns.className = "ep-btns";
@@ -612,21 +850,21 @@ const minus = document.createElement("button");
 minus.type = "button";
 minus.textContent = "−";
 minus.onclick = () => {
-setWatched(item, getWatched(item) - 1);
+setWatched(item, getWatched(item) - 1, true);
 render();
 };
 const plus = document.createElement("button");
 plus.type = "button";
 plus.textContent = "+1";
 plus.onclick = () => {
-setWatched(item, getWatched(item) + 1);
+setWatched(item, getWatched(item) + 1, true);
 render();
 };
 const done = document.createElement("button");
 done.type = "button";
 done.textContent = "✓";
 done.onclick = () => {
-setWatched(item, getWatched(item) >= item.eps ? 0 : item.eps);
+setWatched(item, getWatched(item) >= item.eps ? 0 : item.eps, true);
 render();
 };
 btns.append(minus, plus, done);
@@ -634,6 +872,29 @@ prog.append(count, btns);
 card.append(head, meta, bar, prog);
 list.appendChild(card);
 }
+}
+const pickBtn = document.getElementById("pickBtn");
+if (pickBtn) {
+pickBtn.addEventListener("click", () => {
+const full = buildFullList();
+const yr = document.getElementById("yearFilter").value;
+const pool = full.filter(it => {
+if (yr !== "all" && String(it.year) !== yr) return false;
+return getStatus(it) !== "done";
+});
+if (!pool.length) {
+alert("Ya terminaste todos los títulos de ese filtro.");
+return;
+}
+const chosen = pool[Math.floor(Math.random() * pool.length)];
+pickedKey = chosen.key;
+document.getElementById("searchInput").value = "";
+document.getElementById("statusFilter").value = "all";
+document.getElementById("sortSelect").value = "rank";
+render();
+const target = Array.from(document.querySelectorAll("[data-item-key]")).find(el => el.getAttribute("data-item-key") === chosen.key);
+if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 }
 const addForm = document.getElementById("addForm");
 const toggleAddBtn = document.getElementById("toggleAddBtn");
@@ -650,15 +911,17 @@ document.getElementById("newTitle").focus();
 });
 addForm.addEventListener("submit", e => {
 e.preventDefault();
-const totalNext = buildFullList().length + 1;
+const currentKeys = buildFullList().map(it => it.key);
+const totalNext = currentKeys.length + 1;
 const pos = Math.max(1, Math.min(totalNext, Math.floor(Number(document.getElementById("newPos").value) || totalNext)));
 const title = document.getElementById("newTitle").value.trim();
 const eps = Math.max(1, Math.floor(Number(document.getElementById("newEps").value) || 1));
 const year = Math.floor(Number(document.getElementById("newYear").value) || 2026);
 const malNum = Math.max(0, Math.min(10, Number(document.getElementById("newMal").value) || 0));
 if (!title) return;
+const newId = "c_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
 state.custom.push({
-id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+id: newId,
 pos: pos,
 title: title,
 eps: eps,
@@ -667,6 +930,8 @@ year: year,
 mal: malNum,
 malLabel: malNum.toFixed(2)
 });
+currentKeys.splice(pos - 1, 0, "custom:" + newId);
+state.order = currentKeys;
 saveState();
 addForm.reset();
 addForm.hidden = true;
@@ -705,11 +970,14 @@ state.byTitle = parsed.byTitle;
 if (Array.isArray(parsed.custom)) {
 state.custom = parsed.custom;
 }
+if (Array.isArray(parsed.order)) {
+state.order = parsed.order;
+}
 migrateLegacyProgress();
 if (parsed.theme && THEME_COLORS[parsed.theme]) {
 state.theme = parsed.theme;
 }
-applyTheme(state.theme);
+    applyTheme(state.theme);
 render();
 }
 } catch {
@@ -717,8 +985,23 @@ alert("El archivo JSON no tiene un formato válido.");
 }
 importFile.value = "";
 });
-applyTheme(state.theme);
+    applyTheme(state.theme);
 render();
+    const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+    const themePanel = document.getElementById("themePanel");
+    if (toggleThemeBtn && themePanel) {
+      toggleThemeBtn.onclick = () => { themePanel.hidden = !themePanel.hidden; };
+    }
+    const toggleFiltersBtn = document.getElementById("toggleFiltersBtn");
+    const filtersPanel = document.getElementById("filtersPanel");
+    if (toggleFiltersBtn && filtersPanel) {
+      toggleFiltersBtn.onclick = () => { filtersPanel.hidden = !filtersPanel.hidden; };
+    }
+    const toggleBackupBtn = document.getElementById("toggleBackupBtn");
+    const backupPanel = document.getElementById("backupPanel");
+    if (toggleBackupBtn && backupPanel) {
+      toggleBackupBtn.onclick = () => { backupPanel.hidden = !backupPanel.hidden; };
+    }
   </script>
 </body>
 </html>
