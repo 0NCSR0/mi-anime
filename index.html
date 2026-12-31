@@ -393,7 +393,7 @@ if (w >= a.eps) doneCount++;
 else if (w > 0) watchingCount++;
 }
 document.getElementById("stats").textContent =
-${doneCount}/78 terminados · ${watchingCount} viendo · ${watchedEps}/${totalEps} capítulos;
+      document.getElementById("stats").textContent = doneCount + "/78 terminados · " + watchingCount + " viendo · " + watchedEps + "/" + totalEps + " capítulos";
 const filtered = ANIME_LIST.filter(item => {
 if (q && !item.title.toLowerCase().includes(q)) return false;
 if (st !== "all" && getStatus(item) !== st) return false;
@@ -425,7 +425,7 @@ const head = document.createElement("div");
 head.className = "card-head";
 const rank = document.createElement("span");
 rank.className = "rank";
-rank.textContent = #${item.rank};
+        rank.textContent = "#" + item.rank;
 const title = document.createElement("h2");
 title.className = "title";
 title.textContent = item.title;
@@ -440,13 +440,13 @@ yearChip.className = "chip chip-year";
 yearChip.textContent = String(item.year);
 const malChip = document.createElement("span");
 malChip.className = "chip chip-mal";
-malChip.textContent = MAL ${item.malLabel};
+        malChip.textContent = "MAL " + item.malLabel;
 meta.append(epsChip, yearChip, malChip);
 const prog = document.createElement("div");
 prog.className = "progress";
 const count = document.createElement("span");
 count.className = "ep-count";
-count.textContent = ${watched} / ${item.eps};
+        count.textContent = watched + " / " + item.eps;
 const btns = document.createElement("div");
 btns.className = "ep-btns";
 const minus = document.createElement("button");
