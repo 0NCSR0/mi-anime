@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ff5c8a" id="themeColorMeta">
-  <title>Mi Ranking de Anime (78)</title>
+  <title>Lain's Archive</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
@@ -338,19 +338,163 @@
     @keyframes dash-march {
       to { stroke-dashoffset: -60; }
     }
+    .pick-frame-shadow rect {
+      stroke: var(--bg);
+    }
+    .pick-frame-shadow {
+      clip-path: polygon(
+        calc(100% - 7px) 12px,
+        100% 12px,
+        100% 100%,
+        12px 100%,
+        12px calc(100% - 7px),
+        calc(100% - 7px) calc(100% - 7px)
+      );
+    }
+    .title {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .edit-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 2px dashed var(--border);
+      border-radius: 12px 5px 12px 5px;
+      background: var(--bg);
+    }
+    .edit-panel input[type="text"] { flex: 1 1 100%; min-width: 0; }
+    .edit-panel input[type="number"] { flex: 1 1 72px; min-width: 64px; }
+    .edit-actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .title {
+      font-size: 1.14rem;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      padding-bottom: 6px;
+      border-bottom: 2.5px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+      flex: 1 1 auto;
+    }
+    /* .title-strong */
+    [data-theme="hs"] {
+      --bg: #fdf8ec;
+      --dot: rgba(27, 54, 93, 0.12);
+      --surface: #ffffff;
+      --ink: #1b365d;
+      --muted: #475f82;
+      --accent: #f5b700;
+      --accent-2: #d62828;
+      --accent-3: #2d5a9e;
+      --border: #1b365d;
+      --shadow: 5px 5px 0 #1b365d;
+      --chip-ink: #ffffff;
+      --done-bg: #fff3c4;
+    }
+    [data-theme="hs"] button.active,
+    [data-theme="hs"] .rank {
+      color: #1b365d;
+    }
+    [data-theme="hs"] {
+      --pick-stroke: #56b4e9;
+    }
+    .pick-frame rect {
+      stroke: var(--pick-stroke, var(--accent));
+    }
+    .pick-frame-shadow rect {
+      stroke: var(--bg);
+    }
+    .pick-frame-shadow {
+      clip-path: polygon(
+        calc(100% - 10px) 10px,
+        100% 10px,
+        100% 100%,
+        10px 100%,
+        10px calc(100% - 10px),
+        calc(100% - 22px) calc(100% - 10px),
+        calc(100% - 22px) calc(100% - 22px),
+        calc(100% - 10px) calc(100% - 22px)
+      );
+    }
+    .title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .danger-btn {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #7f1d1d;
+    }
+    .dd-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 40;
+      min-width: 155px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px 6px 16px 8px;
+    }
+    .dd-menu[hidden] { display: none; }
+    .dd-opt {
+      width: 100%;
+      text-align: left;
+      border-width: 2px;
+      padding: 6px 10px;
+      border-radius: 10px 4px 10px 4px;
+    }
+    .dd-opt.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    [data-theme="hs"] .dd-opt.is-selected {
+      color: #1b365d;
+    }
+    .dd-native {
+      display: none;
+    }
+    #resetFiltersBtn {
+      background: var(--accent-3);
+      color: var(--chip-ink);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div class="hero-top">
-        <h1>Mi Ranking de Anime (78)</h1>
+        <h1>Lain's Archive</h1>
         <button type="button" id="toggleThemeBtn">Tema</button>
       </div>
       <div class="theme-switch sub-panel" id="themePanel" role="group" aria-label="Selector de tema" hidden>
         <button type="button" data-set-theme="sticker">Sticker</button>
         <button type="button" data-set-theme="cyberpunk">Cyberpunk</button>
         <button type="button" data-set-theme="manga">Manga</button>
+        <button type="button" data-set-theme="hs">HS</button>
       </div>
 
       <div class="stats" id="stats"></div>
@@ -372,13 +516,14 @@
           <option value="all">Año: Todos</option>
         </select>
         <select id="sortSelect" aria-label="Ordenar lista">
-          <option value="rank">Mi ranking (#1–#78)</option>
+          <option value="rank">Mi Clasificación</option>
           <option value="mal_desc">Score MAL (mayor a menor)</option>
           <option value="eps_asc">Capítulos (menor a mayor)</option>
           <option value="eps_desc">Capítulos (mayor a menor)</option>
           <option value="year_desc">Año (más reciente)</option>
           <option value="year_asc">Año (más antiguo)</option>
         </select>
+        <button type="button" id="resetFiltersBtn">Limpiar</button>
       </div>
 
       <div class="filters actions">
@@ -387,11 +532,11 @@
       </div>
 
       <form id="addForm" class="add-panel" hidden>
-        <input type="number" id="newPos" min="1" step="1" placeholder="Puesto" required>
-        <input type="text" id="newTitle" placeholder="Título del anime" required>
-        <input type="number" id="newEps" min="1" step="1" placeholder="Capítulos" required>
-        <input type="number" id="newYear" min="1960" max="2035" step="1" placeholder="Año" required>
-        <input type="number" id="newMal" min="0" max="10" step="0.01" placeholder="Score MAL" required>
+        <input type="text" id="newPos" inputmode="numeric" placeholder="Puesto (opcional)">
+        <input type="text" id="newTitle" placeholder="Título del anime *" required>
+        <input type="text" id="newEps" inputmode="numeric" placeholder="Capítulos *" required>
+        <input type="text" id="newYear" inputmode="numeric" maxlength="4" placeholder="Año (opcional)">
+        <input type="text" id="newMal" inputmode="decimal" placeholder="Score MAL (opcional)">
         <button type="submit" class="active">Guardar</button>
       </form>
     </header>
@@ -401,6 +546,7 @@
       <button type="button" id="toggleBackupBtn">Respaldo</button>
       <div class="filters" id="backupPanel" hidden>
         <button type="button" id="exportBtn">Exportar JSON</button>
+        <button type="button" id="clearAllBtn" class="danger-btn">Borrar Datos</button>
         <button type="button" id="importBtn">Importar JSON</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
@@ -410,77 +556,77 @@
   <script>
     const ANIME_LIST = [
       { rank: 1, title: "Girls Band Cry", eps: 13, epsLabel: "13 caps", year: 2024, mal: 8.34, malLabel: "8.34" },
-      { rank: 2, title: "Made in Abyss", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2020, mal: 8.62, malLabel: "8.62 (T1)" },
+      { rank: 2, title: "Made in Abyss", eps: 25, epsLabel: "25 caps", year: 2020, mal: 8.62, malLabel: "8.62" },
       { rank: 3, title: "Summertime Render", eps: 25, epsLabel: "25 caps", year: 2022, mal: 8.46, malLabel: "8.46" },
       { rank: 4, title: "City The Animation", eps: 13, epsLabel: "13 caps", year: 2025, mal: 8.08, malLabel: "8.08" },
-      { rank: 5, title: "Sono Bisque Doll wa Koi wo Suru", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2022, mal: 8.11, malLabel: "8.11 (T1) / 8.15 (T2)" },
+      { rank: 5, title: "Sono Bisque Doll wa Koi wo Suru", eps: 24, epsLabel: "24 caps", year: 2022, mal: 8.11, malLabel: "8.11" },
       { rank: 6, title: "Kamiina Botan, Yoeru Sugata wa Yuri no Hana", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.11, malLabel: "8.11" },
       { rank: 7, title: "Apocalypse Hotel", eps: 12, epsLabel: "12 caps", year: 2025, mal: 8.01, malLabel: "8.01" },
-      { rank: 8, title: "Fool Night", eps: 12, epsLabel: "12 caps (ONA)", year: 2026, mal: 8.25, malLabel: "8.25" },
-      { rank: 9, title: "Medalist", eps: 22, epsLabel: "22 caps (2 temp.)", year: 2025, mal: 8.38, malLabel: "8.38 (T1)" },
-      { rank: 10, title: "Kusuriya no Hitorigoto", eps: 60, epsLabel: "60 caps (3 temp.)", year: 2023, mal: 8.83, malLabel: "8.83 (T1) / 8.39 (T3)" },
+      { rank: 8, title: "Fool Night", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.25, malLabel: "8.25" },
+      { rank: 9, title: "Medalist", eps: 22, epsLabel: "22 caps", year: 2025, mal: 8.38, malLabel: "8.38" },
+      { rank: 10, title: "Kusuriya no Hitorigoto", eps: 60, epsLabel: "60 caps", year: 2023, mal: 8.83, malLabel: "8.83" },
       { rank: 11, title: "Tengoku Daimakyou", eps: 13, epsLabel: "13 caps", year: 2023, mal: 8.20, malLabel: "8.20" },
-      { rank: 12, title: "Koori no Jouheki", eps: 27, epsLabel: "27 caps (2 temp.)", year: 2026, mal: 8.26, malLabel: "8.26 (T1)" },
-      { rank: 13, title: "Seishun Buta Yarou", eps: 26, epsLabel: "26 caps (2 temp.)", year: 2018, mal: 8.23, malLabel: "8.23 (T1)" },
-      { rank: 14, title: "Jibaku Shounen Hanako-kun", eps: 12, epsLabel: "12 caps (T1, +T2 en 2025)", year: 2020, mal: 7.82, malLabel: "7.82 (T1)" },
-      { rank: 15, title: "Kobayashi-san Chi no Maid Dragon S", eps: 25, epsLabel: "25 caps (serie)", year: 2021, mal: 8.19, malLabel: "8.19 (S)" },
+      { rank: 12, title: "Koori no Jouheki", eps: 27, epsLabel: "27 caps", year: 2026, mal: 8.26, malLabel: "8.26" },
+      { rank: 13, title: "Seishun Buta Yarou", eps: 26, epsLabel: "26 caps", year: 2018, mal: 8.23, malLabel: "8.23" },
+      { rank: 14, title: "Jibaku Shounen Hanako-kun", eps: 12, epsLabel: "12 caps", year: 2020, mal: 7.82, malLabel: "7.82" },
+      { rank: 15, title: "Kobayashi-san Chi no Maid Dragon S", eps: 25, epsLabel: "25 caps", year: 2021, mal: 8.19, malLabel: "8.19" },
       { rank: 16, title: "Gimai Seikatsu", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.30, malLabel: "7.30" },
       { rank: 17, title: "Ikoku Nikki", eps: 13, epsLabel: "13 caps", year: 2026, mal: 8.70, malLabel: "8.70" },
       { rank: 18, title: "Ousama Ranking", eps: 23, epsLabel: "23 caps", year: 2021, mal: 8.48, malLabel: "8.48" },
       { rank: 19, title: "Great Pretender", eps: 23, epsLabel: "23 caps", year: 2020, mal: 8.18, malLabel: "8.18" },
-      { rank: 20, title: "Seihantai na Kimi to Boku", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2026, mal: 8.25, malLabel: "8.25 (T1) / 8.49 (T2)" },
+      { rank: 20, title: "Seihantai na Kimi to Boku", eps: 25, epsLabel: "25 caps", year: 2026, mal: 8.25, malLabel: "8.25" },
 { rank: 21, title: "Chi.: Chikyuu no Undou ni Tsuite", eps: 25, epsLabel: "25 caps", year: 2024, mal: 8.72, malLabel: "8.72" },
-{ rank: 22, title: "Panty & Stocking with Garterbelt", eps: 13, epsLabel: "13 caps (T1, +cont. 2025)", year: 2025, mal: 7.74, malLabel: "7.74 (T1)" },
+{ rank: 22, title: "Panty & Stocking with Garterbelt", eps: 13, epsLabel: "13 caps", year: 2025, mal: 7.74, malLabel: "7.74" },
 { rank: 23, title: "Tenmaku no Jaadugar", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.33, malLabel: "8.33" },
 { rank: 24, title: "Lycoris Recoil", eps: 13, epsLabel: "13 caps", year: 2022, mal: 8.13, malLabel: "8.13" },
-{ rank: 25, title: "Cyberpunk: Edgerunners", eps: 10, epsLabel: "10 caps (ONA)", year: 2022, mal: 8.63, malLabel: "8.63" },
+{ rank: 25, title: "Cyberpunk: Edgerunners", eps: 10, epsLabel: "10 caps", year: 2022, mal: 8.63, malLabel: "8.63" },
 { rank: 26, title: "Vivy: Fluorite Eye's Song", eps: 13, epsLabel: "13 caps", year: 2021, mal: 8.37, malLabel: "8.37" },
 { rank: 27, title: "Dungeon Meshi", eps: 24, epsLabel: "24 caps", year: 2024, mal: 8.58, malLabel: "8.58" },
-{ rank: 28, title: "Look Back", eps: 1, epsLabel: "1 película (57 min)", year: 2024, mal: 8.60, malLabel: "8.60" },
-{ rank: 29, title: "Pluto", eps: 8, epsLabel: "8 caps (ONA, ~1 h c/u)", year: 2023, mal: 8.43, malLabel: "8.43" },
+{ rank: 28, title: "Look Back", eps: 1, epsLabel: "1 cap", year: 2024, mal: 8.60, malLabel: "8.60" },
+{ rank: 29, title: "Pluto", eps: 8, epsLabel: "8 caps", year: 2023, mal: 8.43, malLabel: "8.43" },
 { rank: 30, title: "Ninja to Koroshiya no Futarigurashi", eps: 12, epsLabel: "12 caps", year: 2025, mal: 7.57, malLabel: "7.57" },
-{ rank: 31, title: "Kaguya-sama: Love Is War", eps: 37, epsLabel: "37 caps (3 temp.)", year: 2019, mal: 8.61, malLabel: "8.61 (T2)" },
-{ rank: 32, title: "Shadows House", eps: 25, epsLabel: "25 caps (2 temp.)", year: 2021, mal: 7.81, malLabel: "7.81 (T1) / 8.03 (T2)" },
-{ rank: 33, title: "Mob Psycho 100 II", eps: 37, epsLabel: "37 caps (serie; 13 en T2)", year: 2019, mal: 8.78, malLabel: "8.78 (T2)" },
+{ rank: 31, title: "Kaguya-sama: Love Is War", eps: 37, epsLabel: "37 caps", year: 2019, mal: 8.61, malLabel: "8.61" },
+{ rank: 32, title: "Shadows House", eps: 25, epsLabel: "25 caps", year: 2021, mal: 7.81, malLabel: "7.81" },
+{ rank: 33, title: "Mob Psycho 100 II", eps: 37, epsLabel: "37 caps", year: 2019, mal: 8.78, malLabel: "8.78" },
 { rank: 34, title: "Banana Fish", eps: 24, epsLabel: "24 caps", year: 2018, mal: 8.44, malLabel: "8.44" },
 { rank: 35, title: "Yoru no Kurage wa Oyogenai", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.73, malLabel: "7.73" },
 { rank: 36, title: "Akebi-chan no Sailor-fuku", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.64, malLabel: "7.64" },
-{ rank: 37, title: "Tonikaku Kawaii", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2023, mal: 7.83, malLabel: "7.83 (T1)" },
+{ rank: 37, title: "Tonikaku Kawaii", eps: 24, epsLabel: "24 caps", year: 2023, mal: 7.83, malLabel: "7.83" },
 { rank: 38, title: "Odd Taxi", eps: 13, epsLabel: "13 caps", year: 2021, mal: 8.62, malLabel: "8.62" },
 { rank: 39, title: "Do It Yourself!!", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.47, malLabel: "7.47" },
 { rank: 40, title: "Kaoru Hana wa Rin to Saku", eps: 13, epsLabel: "13 caps", year: 2025, mal: 8.44, malLabel: "8.44" },
 { rank: 41, title: "Asobi Asobase", eps: 12, epsLabel: "12 caps", year: 2018, mal: 8.19, malLabel: "8.19" },
-{ rank: 42, title: "Zombie Land Saga", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2018, mal: 7.50, malLabel: "7.50 (T1)" },
-{ rank: 43, title: "Machikado Mazoku", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2019, mal: 7.64, malLabel: "7.64 (T1)" },
+{ rank: 42, title: "Zombie Land Saga", eps: 24, epsLabel: "24 caps", year: 2018, mal: 7.50, malLabel: "7.50" },
+{ rank: 43, title: "Machikado Mazoku", eps: 24, epsLabel: "24 caps", year: 2019, mal: 7.64, malLabel: "7.64" },
 { rank: 44, title: "Carole & Tuesday", eps: 24, epsLabel: "24 caps", year: 2019, mal: 7.84, malLabel: "7.84" },
-{ rank: 45, title: "Fire Force", eps: 73, epsLabel: "73 caps (3 temp.)", year: 2019, mal: 7.71, malLabel: "7.71 (T1)" },
-{ rank: 46, title: "Fujimoto Tatsuki 17-26", eps: 8, epsLabel: "8 caps (ONA, 17 min c/u)", year: 2025, mal: 8.01, malLabel: "8.01" },
+{ rank: 45, title: "Fire Force", eps: 73, epsLabel: "73 caps", year: 2019, mal: 7.71, malLabel: "7.71" },
+{ rank: 46, title: "Fujimoto Tatsuki 17-26", eps: 8, epsLabel: "8 caps", year: 2025, mal: 8.01, malLabel: "8.01" },
 { rank: 47, title: "Kowloon Generic Romance", eps: 13, epsLabel: "13 caps", year: 2025, mal: 7.33, malLabel: "7.33" },
 { rank: 48, title: "Nippon Sangoku", eps: 12, epsLabel: "12 caps", year: 2026, mal: 8.51, malLabel: "8.51" },
-{ rank: 49, title: "Link Click", eps: 23, epsLabel: "23 caps (T1+T2, +ONAs)", year: 2021, mal: 8.69, malLabel: "8.69 (T1)" },
+{ rank: 49, title: "Link Click", eps: 23, epsLabel: "23 caps", year: 2021, mal: 8.69, malLabel: "8.69" },
 { rank: 50, title: "Kakushigoto", eps: 12, epsLabel: "12 caps", year: 2020, mal: 7.96, malLabel: "7.96" },
 { rank: 51, title: "Koisuru Asteroid", eps: 12, epsLabel: "12 caps", year: 2020, mal: 6.89, malLabel: "6.89" },
 { rank: 52, title: "Mieruko-chan", eps: 12, epsLabel: "12 caps", year: 2021, mal: 7.37, malLabel: "7.37" },
 { rank: 53, title: "Make Heroine ga Oosugiru!", eps: 12, epsLabel: "12 caps", year: 2024, mal: 8.06, malLabel: "8.06" },
 { rank: 54, title: "Super Cub", eps: 12, epsLabel: "12 caps", year: 2021, mal: 7.47, malLabel: "7.47" },
 { rank: 55, title: "Heion Sedai no Idaten-tachi", eps: 11, epsLabel: "11 caps", year: 2021, mal: 7.59, malLabel: "7.59" },
-{ rank: 56, title: "Yofukashi no Uta", eps: 13, epsLabel: "13 caps (T1, +T2 en 2025)", year: 2022, mal: 7.96, malLabel: "7.96 (T1)" },
-{ rank: 57, title: "Urusei Yatsura (2022)", eps: 46, epsLabel: "46 caps (2 temp.)", year: 2022, mal: 7.40, malLabel: "7.40 (T1) / 7.84 (T2)" },
+{ rank: 56, title: "Yofukashi no Uta", eps: 13, epsLabel: "13 caps", year: 2022, mal: 7.96, malLabel: "7.96" },
+{ rank: 57, title: "Urusei Yatsura (2022)", eps: 46, epsLabel: "46 caps", year: 2022, mal: 7.40, malLabel: "7.40" },
 { rank: 58, title: "Soredemo Ayumu wa Yosetekuru", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.00, malLabel: "7.00" },
 { rank: 59, title: "Akiba Maid Sensou", eps: 12, epsLabel: "12 caps", year: 2022, mal: 7.59, malLabel: "7.59" },
 { rank: 60, title: "FLCL: Shoegaze", eps: 3, epsLabel: "3 caps", year: 2023, mal: 6.17, malLabel: "6.17" },
 { rank: 61, title: "Undead Unluck", eps: 24, epsLabel: "24 caps", year: 2023, mal: 7.73, malLabel: "7.73" },
 { rank: 62, title: "Zom 100", eps: 12, epsLabel: "12 caps", year: 2023, mal: 7.68, malLabel: "7.68" },
 { rank: 63, title: "Mahou Shoujo Magical Destroyers", eps: 12, epsLabel: "12 caps", year: 2023, mal: 6.24, malLabel: "6.24" },
-{ rank: 64, title: "Aharen-san wa Hakarenai", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2022, mal: 7.26, malLabel: "7.26 (T1)" },
+{ rank: 64, title: "Aharen-san wa Hakarenai", eps: 24, epsLabel: "24 caps", year: 2022, mal: 7.26, malLabel: "7.26" },
 { rank: 65, title: "Shuumatsu Train Doko e Iku?", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.36, malLabel: "7.36" },
 { rank: 66, title: "Majo to Yajuu", eps: 12, epsLabel: "12 caps", year: 2024, mal: 7.46, malLabel: "7.46" },
 { rank: 67, title: "VTuber Legend", eps: 12, epsLabel: "12 caps", year: 2024, mal: 6.99, malLabel: "6.99" },
-{ rank: 68, title: "Japan Sinks: 2020", eps: 10, epsLabel: "10 caps (ONA)", year: 2020, mal: 6.46, malLabel: "6.46" },
+{ rank: 68, title: "Japan Sinks: 2020", eps: 10, epsLabel: "10 caps", year: 2020, mal: 6.46, malLabel: "6.46" },
 { rank: 69, title: "Zenshuu.", eps: 12, epsLabel: "12 caps", year: 2025, mal: 7.56, malLabel: "7.56" },
-{ rank: 70, title: "Hibike! Euphonium", eps: 39, epsLabel: "39 caps (3 temp.)", year: 2024, mal: 8.03, malLabel: "8.03 (T1) / 8.73 (T3)" },
+{ rank: 70, title: "Hibike! Euphonium", eps: 39, epsLabel: "39 caps", year: 2024, mal: 8.03, malLabel: "8.03" },
 { rank: 71, title: "Hikaru ga Shinda Natsu", eps: 12, epsLabel: "12 caps", year: 2025, mal: 8.02, malLabel: "8.02" },
-{ rank: 72, title: "Kyokou Suiri", eps: 24, epsLabel: "24 caps (2 temp.)", year: 2020, mal: 6.92, malLabel: "6.92 (T1)" },
+{ rank: 72, title: "Kyokou Suiri", eps: 24, epsLabel: "24 caps", year: 2020, mal: 6.92, malLabel: "6.92" },
 { rank: 73, title: "Watashi ni Tenshi ga Maiorita!", eps: 12, epsLabel: "12 caps", year: 2019, mal: 7.24, malLabel: "7.24" },
 { rank: 74, title: "Witch Watch", eps: 25, epsLabel: "25 caps", year: 2025, mal: 7.34, malLabel: "7.34" },
 { rank: 75, title: "Boogiepop wa Warawanai (2019)", eps: 18, epsLabel: "18 caps", year: 2019, mal: 7.07, malLabel: "7.07" },
@@ -489,7 +635,7 @@
 { rank: 78, title: "Shibou Yuugi de Meshi wo Kuu.", eps: 11, epsLabel: "11 caps", year: 2026, mal: 7.10, malLabel: "7.10" }
 ];
 const STORAGE_KEY = "mi_ranking_anime_78_v1";
-const THEME_COLORS = { sticker: "#ff5c8a", cyberpunk: "#0b0d17", manga: "#111111" };
+const THEME_COLORS = { sticker: "#ff5c8a", cyberpunk: "#0b0d17", manga: "#111111", hs: "#f5b700" };
 
 function loadState() {
   try {
@@ -508,7 +654,7 @@ function loadState() {
   }
 }
 
-const state = loadState();
+const state = loadState(); if (!state.edits || typeof state.edits !== "object") state.edits = {}; if (!Array.isArray(state.custom)) state.custom = []; if (!Array.isArray(state.order)) state.order = []; if (!state.byTitle || typeof state.byTitle !== "object") state.byTitle = {}; if (!state.progress || typeof state.progress !== "object") state.progress = {};
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
@@ -529,31 +675,47 @@ function itemKey(item) {
   return item.isCustom && item.customId ? ("custom:" + item.customId) : ("base:" + item.title);
 }
 
+function formatEpsLabel(eps) { return eps + (eps === 1 ? " cap" : " caps"); }
 function buildDefaultMerged() {
-  const merged = ANIME_LIST.map(a => ({
-    key: "base:" + a.title,
-    title: a.title,
-    eps: a.eps,
-    epsLabel: a.epsLabel,
-    year: a.year,
-    mal: a.mal,
-    malLabel: a.malLabel,
-    isCustom: false,
-    customId: null
-  }));
+  const baseSource = state.cleared ? [] : ANIME_LIST;
+  const merged = baseSource.map(a => {
+    const k = "base:" + a.title;
+    const ed = state.edits[k];
+    const epsNum = ed ? Math.max(1, Number(ed.eps) || a.eps) : a.eps;
+    const hasEdMal = ed && !(ed.mal === "-" || ed.mal === "" || ed.mal === null || ed.mal === undefined);
+    const malNum = ed ? (hasEdMal ? Math.max(0, Math.min(10, Number(ed.mal))) : null) : a.mal;
+    return {
+      key: k,
+      baseTitle: a.title,
+      title: ed && ed.title ? String(ed.title) : a.title,
+      eps: epsNum,
+      epsLabel: formatEpsLabel(epsNum),
+      year: ed && ed.year !== undefined ? ed.year : a.year,
+      mal: malNum,
+      malLabel: malNum === null ? "-" : malNum.toFixed(2),
+      hasEdit: Boolean(ed),
+      isCustom: false,
+      customId: null
+    };
+  });
 
   const extras = state.custom.slice().sort((a, b) => (a.pos || 9999) - (b.pos || 9999));
   for (const c of extras) {
     const idx = Math.max(0, Math.min(merged.length, (Number(c.pos) || merged.length + 1) - 1));
     const epsNum = Math.max(1, Number(c.eps) || 1);
+    const hasMal = !(c.mal === "-" || c.mal === "" || c.mal === null || c.mal === undefined);
+    const malNum = hasMal ? Math.max(0, Math.min(10, Number(c.mal) || 0)) : null;
+    const yearVal = (c.year === "-" || c.year === "" || c.year === null || c.year === undefined) ? "-" : Number(c.year);
     merged.splice(idx, 0, {
       key: "custom:" + c.id,
+      baseTitle: String(c.title || "Sin título"),
       title: String(c.title || "Sin título"),
       eps: epsNum,
-      epsLabel: c.epsLabel || (String(epsNum) + (epsNum === 1 ? " cap" : " caps")),
-      year: Number(c.year) || 2026,
-      mal: Number(c.mal) || 0,
-      malLabel: c.malLabel || Number(c.mal || 0).toFixed(2),
+      epsLabel: formatEpsLabel(epsNum),
+      year: yearVal,
+      mal: malNum,
+      malLabel: malNum === null ? "-" : malNum.toFixed(2),
+      hasEdit: false,
       isCustom: true,
       customId: c.id
     });
@@ -620,7 +782,7 @@ function refreshYearOptions(fullList) {
   allOpt.value = "all";
   allOpt.textContent = "Año: Todos";
   yrSelect.appendChild(allOpt);
-  const years = [...new Set(fullList.map(a => a.year))].sort((a, b) => a - b);
+  const years = [...new Set(fullList.map(a => a.year).filter(y => typeof y === "number" && Number.isFinite(y)))].sort((a, b) => a - b);
   for (const y of years) {
     const opt = document.createElement("option");
     opt.value = String(y);
@@ -651,6 +813,7 @@ function getWatched(item) {
 let lastUndo = null;
 let toastTimer = null;
 let pickedKey = null;
+let editingKey = null;
 
 function ensureToast() {
   let el = document.getElementById("undoToast");
@@ -680,10 +843,23 @@ function ensureToast() {
   return el;
 }
 
+function showNote(text) {
+  const toast = ensureToast();
+  const undoBtn = toast.querySelector("button");
+  if (undoBtn) undoBtn.hidden = true;
+  document.getElementById("undoMsg").textContent = text;
+  toast.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    if (undoBtn) undoBtn.hidden = false;
+  }, 4000);
+}
 function showUndo(item, prev, next) {
   if (prev === next) return;
   lastUndo = { title: item.title, rank: item.rank, prev: prev };
   const toast = ensureToast();
+  const undoBtn = toast.querySelector("button"); if (undoBtn) undoBtn.hidden = false;
   document.getElementById("undoMsg").textContent = item.title + ": " + prev + " → " + next;
   toast.hidden = false;
   if (toastTimer) clearTimeout(toastTimer);
@@ -709,6 +885,38 @@ function getStatus(item) {
   return "watching";
 }
 
+function attachLongPress(el, onHold) {
+  let timer = null;
+  let startX = 0;
+  let startY = 0;
+  const clear = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    clear();
+    timer = setTimeout(() => {
+      timer = null;
+      if (navigator.vibrate) navigator.vibrate(25);
+      onHold();
+    }, 500);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!timer) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 24) clear();
+  });
+  el.addEventListener("pointerup", clear);
+  el.addEventListener("pointercancel", clear);
+  el.addEventListener("pointerleave", clear);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  el.addEventListener("dblclick", () => onHold());
+}
+
 function render() {
   const fullList = buildFullList();
   refreshYearOptions(fullList);
@@ -731,7 +939,7 @@ function render() {
   }
   const globalPct = totalEps > 0 ? Math.round((watchedEps / totalEps) * 100) : 0;
   document.getElementById("stats").textContent =
-    doneCount + "/" + fullList.length + " terminados · " + watchingCount + " viendo · " + watchedEps + "/" + totalEps + " capítulos (" + globalPct + "%)";
+    doneCount + "/" + fullList.length + " Terminados · " + watchingCount + " Viendo · " + watchedEps + "/" + totalEps + " Capítulos (" + globalPct + "%)";
 const gFill = document.getElementById("globalBarFill");
 if (gFill) gFill.style.width = globalPct + "%";
 const filtered = fullList.filter(item => {
@@ -741,11 +949,11 @@ if (yr !== "all" && String(item.year) !== yr) return false;
 return true;
 });
 filtered.sort((a, b) => {
-if (sort === "mal_desc") return b.mal - a.mal || a.rank - b.rank;
+if (sort === "mal_desc") return (b.mal === null ? -1 : b.mal) - (a.mal === null ? -1 : a.mal) || a.rank - b.rank;
 if (sort === "eps_asc") return a.eps - b.eps || a.rank - b.rank;
 if (sort === "eps_desc") return b.eps - a.eps || a.rank - b.rank;
-if (sort === "year_desc") return b.year - a.year || a.rank - b.rank;
-if (sort === "year_asc") return a.year - b.year || a.rank - b.rank;
+if (sort === "year_desc") return (typeof b.year === "number" ? b.year : -1) - (typeof a.year === "number" ? a.year : -1) || a.rank - b.rank;
+if (sort === "year_asc") return (typeof a.year === "number" ? a.year : 99999) - (typeof b.year === "number" ? b.year : 99999) || a.rank - b.rank;
 return a.rank - b.rank;
 });
 const list = document.getElementById("list");
@@ -765,18 +973,22 @@ card.className = "card" + (watched >= item.eps ? " is-done" : "") + (pickedKey =
 card.setAttribute("data-item-key", item.key);
     if (pickedKey === item.key) {
       const svgNS = "http://www." + "w3.org/" + "2000/svg";
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("class", "pick-frame");
-      svg.setAttribute("aria-hidden", "true");
-      const rect = document.createElementNS(svgNS, "rect");
-      rect.setAttribute("x", "3");
-      rect.setAttribute("y", "3");
-      rect.setAttribute("rx", "18");
-      rect.setAttribute("ry", "18");
-      rect.style.width = "calc(100% - 6px)";
-      rect.style.height = "calc(100% - 6px)";
-      svg.appendChild(rect);
-      card.appendChild(svg);
+      const makeFrame = extraClass => {
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("class", extraClass ? ("pick-frame " + extraClass) : "pick-frame");
+        svg.setAttribute("aria-hidden", "true");
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", "3");
+        rect.setAttribute("y", "3");
+        rect.setAttribute("rx", "18");
+        rect.setAttribute("ry", "18");
+        rect.style.width = "calc(100% - 6px)";
+        rect.style.height = "calc(100% - 6px)";
+        svg.appendChild(rect);
+        return svg;
+      };
+      card.appendChild(makeFrame(""));
+      card.appendChild(makeFrame("pick-frame-shadow"));
     }
 const head = document.createElement("div");
 head.className = "card-head";
@@ -804,6 +1016,11 @@ rankCol.append(rank, moveBtns);
 const title = document.createElement("h2");
 title.className = "title";
 title.textContent = item.title;
+    title.title = "Doble clic o mantén presionado para editar";
+    attachLongPress(title, () => {
+      editingKey = editingKey === item.key ? null : item.key;
+      render();
+    });
 head.append(rankCol, title);
 if (item.isCustom) {
 const del = document.createElement("button");
@@ -811,8 +1028,7 @@ del.type = "button";
 del.className = "del-btn";
 del.title = "Quitar anime agregado";
 del.textContent = "×";
-del.onclick = () => {
-state.custom = state.custom.filter(c => c.id !== item.customId);
+del.onclick = () => { if (!confirm("¿Eliminar \"" + item.title + "\" de la lista?")) return; state.custom = state.custom.filter(c => c.id !== item.customId);
 state.order = state.order.filter(k => k !== item.key);
 delete state.byTitle[item.title];
 saveState();
@@ -875,27 +1091,36 @@ list.appendChild(card);
 }
 const pickBtn = document.getElementById("pickBtn");
 if (pickBtn) {
-pickBtn.addEventListener("click", () => {
-const full = buildFullList();
-const yr = document.getElementById("yearFilter").value;
-const pool = full.filter(it => {
-if (yr !== "all" && String(it.year) !== yr) return false;
-return getStatus(it) !== "done";
-});
-if (!pool.length) {
-alert("Ya terminaste todos los títulos de ese filtro.");
-return;
+  pickBtn.addEventListener("click", () => {
+    const full = buildFullList();
+    const yr = document.getElementById("yearFilter").value;
+    const allWatching = full.filter(it => getStatus(it) === "watching");
+    let pool = [];
+    if (allWatching.length >= 5) {
+      showNote("Pero ya termina uno, no? c:");
+      const yrWatching = allWatching.filter(it => yr === "all" || String(it.year) === yr);
+      pool = yrWatching.length ? yrWatching : allWatching;
+    } else {
+      pool = full.filter(it => {
+        if (yr !== "all" && String(it.year) !== yr) return false;
+        return getStatus(it) !== "done";
+      });
+    }
+    if (!pool.length) {
+      alert("Ya terminaste todos los títulos de ese filtro.");
+      return;
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    pickedKey = chosen.key;
+    document.getElementById("searchInput").value = "";
+    document.getElementById("statusFilter").value = "all";
+    document.getElementById("sortSelect").value = "rank";
+    render();
+    const target = Array.from(document.querySelectorAll("[data-item-key]")).find(el => el.getAttribute("data-item-key") === chosen.key);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
 }
-const chosen = pool[Math.floor(Math.random() * pool.length)];
-pickedKey = chosen.key;
-document.getElementById("searchInput").value = "";
-document.getElementById("statusFilter").value = "all";
-document.getElementById("sortSelect").value = "rank";
-render();
-const target = Array.from(document.querySelectorAll("[data-item-key]")).find(el => el.getAttribute("data-item-key") === chosen.key);
-if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-});
-}
+
 const addForm = document.getElementById("addForm");
 const toggleAddBtn = document.getElementById("toggleAddBtn");
 toggleAddBtn.addEventListener("click", () => {
@@ -910,32 +1135,38 @@ document.getElementById("newTitle").focus();
 }
 });
 addForm.addEventListener("submit", e => {
-e.preventDefault();
-const currentKeys = buildFullList().map(it => it.key);
-const totalNext = currentKeys.length + 1;
-const pos = Math.max(1, Math.min(totalNext, Math.floor(Number(document.getElementById("newPos").value) || totalNext)));
-const title = document.getElementById("newTitle").value.trim();
-const eps = Math.max(1, Math.floor(Number(document.getElementById("newEps").value) || 1));
-const year = Math.floor(Number(document.getElementById("newYear").value) || 2026);
-const malNum = Math.max(0, Math.min(10, Number(document.getElementById("newMal").value) || 0));
-if (!title) return;
-const newId = "c_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-state.custom.push({
-id: newId,
-pos: pos,
-title: title,
-eps: eps,
-epsLabel: eps + (eps === 1 ? " cap" : " caps"),
-year: year,
-mal: malNum,
-malLabel: malNum.toFixed(2)
-});
-currentKeys.splice(pos - 1, 0, "custom:" + newId);
-state.order = currentKeys;
-saveState();
-addForm.reset();
-addForm.hidden = true;
-render();
+  e.preventDefault();
+  const currentKeys = buildFullList().map(it => it.key);
+  const totalNext = currentKeys.length + 1;
+  const rawPos = document.getElementById("newPos").value.trim();
+  const pos = rawPos ? Math.max(1, Math.min(totalNext, Math.floor(Number(rawPos)))) : totalNext;
+  const title = document.getElementById("newTitle").value.trim();
+  const rawEps = document.getElementById("newEps").value.trim();
+  if (!title || !rawEps || Number(rawEps) < 1) return;
+  const eps = Math.floor(Number(rawEps));
+  const rawYear = document.getElementById("newYear").value.trim();
+  const yearVal = rawYear ? Math.floor(Number(rawYear)) : "-";
+  const rawMal = document.getElementById("newMal").value.trim();
+  const hasMal = rawMal !== "";
+  const malNum = hasMal ? Math.max(0, Math.min(10, Number(rawMal))) : null;
+
+  const newId = "c_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+  state.custom.push({
+    id: newId,
+    pos: pos,
+    title: title,
+    eps: eps,
+    epsLabel: formatEpsLabel(eps),
+    year: yearVal,
+    mal: hasMal ? malNum : "-",
+    malLabel: hasMal ? malNum.toFixed(2) : "-"
+  });
+  currentKeys.splice(pos - 1, 0, "custom:" + newId);
+  state.order = currentKeys;
+  saveState();
+  addForm.reset();
+  addForm.hidden = true;
+  render();
 });
 document.querySelectorAll("[data-set-theme]").forEach(btn => {
 btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
@@ -977,7 +1208,7 @@ migrateLegacyProgress();
 if (parsed.theme && THEME_COLORS[parsed.theme]) {
 state.theme = parsed.theme;
 }
-    applyTheme(state.theme);
+applyTheme(state.theme);
 render();
 }
 } catch {
@@ -985,7 +1216,7 @@ alert("El archivo JSON no tiene un formato válido.");
 }
 importFile.value = "";
 });
-    applyTheme(state.theme);
+applyTheme(state.theme);
 render();
     const toggleThemeBtn = document.getElementById("toggleThemeBtn");
     const themePanel = document.getElementById("themePanel");
@@ -1002,6 +1233,137 @@ render();
     if (toggleBackupBtn && backupPanel) {
       toggleBackupBtn.onclick = () => { backupPanel.hidden = !backupPanel.hidden; };
     }
+const clearAllBtn = document.getElementById("clearAllBtn");
+if (clearAllBtn) {
+  clearAllBtn.onclick = () => {
+    const first = confirm("¿Seguro que quieres borrar todas las tarjetas (las 78 originales y las agregadas) para empezar de cero?");
+    if (!first) return;
+    const second = confirm("Última confirmación: se vaciará toda la lista y el progreso guardado en este navegador. ¿Continuar?");
+    if (!second) return;
+    state.cleared = true;
+    state.progress = {};
+    state.byTitle = {};
+    state.custom = [];
+    state.order = [];
+    state.edits = {};
+    pickedKey = null;
+    editingKey = null;
+    saveState();
+    render();
+  };
+}
+function bindInputMasks() {
+  const onlyDigits = el => {
+    if (!el) return;
+    el.addEventListener("input", () => {
+      el.value = el.value.replace(/[^0-9]/g, "");
+    });
+  };
+  onlyDigits(document.getElementById("newPos"));
+  onlyDigits(document.getElementById("newEps"));
+  onlyDigits(document.getElementById("newYear"));
+
+  const malEl = document.getElementById("newMal");
+  if (malEl) {
+    malEl.addEventListener("input", () => {
+      const cleaned = malEl.value.replace(/[^0-9.]/g, "");
+      const parts = cleaned.split(".");
+      let intPart = parts[0].slice(0, 2); let decPart = parts.length > 1 ? parts.slice(1).join("").slice(0, 2) : ""; if (intPart.length === 2 && Number(intPart) > 10) { intPart = "10"; decPart = decPart ? "00" : ""; } else if (intPart === "10" && Number(decPart) > 0) { decPart = "00"; } malEl.value = parts.length > 1 ? (intPart + "." + decPart) : intPart;
+    });
+  }
+
+  const titleEl = document.getElementById("newTitle");
+  if (titleEl) {
+    titleEl.addEventListener("input", () => {
+      titleEl.value = titleEl.value.replace(/[^\p{L}\p{N}\s:'"!?.,&/\-()]/gu, "");
+    });
+  }
+}
+bindInputMasks();
+function enhanceDropdown(selectId, prefix) {
+  const sel = document.getElementById(selectId);
+  if (!sel || sel.dataset.enhanced === "1") return;
+  sel.dataset.enhanced = "1";
+  sel.classList.add("dd-native");
+
+  const wrap = document.createElement("div");
+  wrap.className = "dd-wrap";
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "dd-trigger";
+
+  const menu = document.createElement("div");
+  menu.className = "dd-menu";
+  menu.hidden = true;
+
+  function cleanLabel(raw) {
+    const s = String(raw || "");
+    if (prefix && s.toLowerCase().startsWith(prefix.toLowerCase() + ":")) {
+      return s.slice(prefix.length + 1).trim();
+    }
+    return s;
+  }
+
+  function syncMenu() {
+    const activeOpt = sel.options[sel.selectedIndex] || sel.options[0];
+    const currentText = cleanLabel(activeOpt ? activeOpt.textContent : "");
+    trigger.textContent = (prefix ? (prefix + ": " + currentText) : currentText) + " ▾";
+    menu.innerHTML = "";
+    for (const opt of Array.from(sel.options)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dd-opt" + (opt.value === sel.value ? " is-selected" : "");
+      btn.textContent = cleanLabel(opt.textContent);
+      btn.onclick = () => {
+        sel.value = opt.value;
+        menu.hidden = true;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        syncMenu();
+      };
+      menu.appendChild(btn);
+    }
+  }
+
+  trigger.onclick = e => {
+    e.stopPropagation();
+    const willOpen = menu.hidden;
+    document.querySelectorAll(".dd-menu").forEach(m => { m.hidden = true; });
+    syncMenu();
+    menu.hidden = !willOpen;
+  };
+
+  sel.addEventListener("change", syncMenu);
+  const obs = new MutationObserver(syncMenu);
+  obs.observe(sel, { childList: true });
+
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.append(trigger, menu, sel);
+  syncMenu();
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".dd-menu").forEach(m => { m.hidden = true; });
+});
+enhanceDropdown("statusFilter", "Estado");
+enhanceDropdown("yearFilter", "Año");
+enhanceDropdown("sortSelect", "Orden");
+const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+if (resetFiltersBtn) {
+  resetFiltersBtn.onclick = () => {
+    document.getElementById("searchInput").value = "";
+    const st = document.getElementById("statusFilter");
+    const yr = document.getElementById("yearFilter");
+    const so = document.getElementById("sortSelect");
+    st.value = "all";
+    yr.value = "all";
+    so.value = "rank";
+    st.dispatchEvent(new Event("change", { bubbles: true }));
+    yr.dispatchEvent(new Event("change", { bubbles: true }));
+    so.dispatchEvent(new Event("change", { bubbles: true }));
+    render();
+  };
+}
   </script>
 </body>
 </html>
